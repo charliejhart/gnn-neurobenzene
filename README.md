@@ -1,5 +1,8 @@
-# gnn-neurobenzene: a fork of the neurobenzene project that adds our custom GNNs to MoHex
-This reposotory is built upon [neurobenzene](https://github.com/cgao3/neurobenzene). 
+# gnn-neurobenzene: graph neural networks in MoHex
+This repository is part of my Oxford master's project (2024). It is built upon
+[neurobenzene](https://github.com/cgao3/neurobenzene). My changes replace the
+TensorFlow C API in its network evaluator with LibTorch. MoHex can then use GNN models
+trained in [hex-gnn-networks](https://github.com/charliejhart/hex-gnn-networks).
 
 ### Prerequisites 
 
@@ -21,6 +24,7 @@ We also need [LibTorch](https://pytorch.org/) to handle our GNN models.
 After everything is ready, build the project by: 
 ```sh
 $mkdir build
+$cd build
 $cmake -DCMAKE_PREFIX_PATH=/path/to/libtorch ..
 $cmake --build . --config Release
 ```
