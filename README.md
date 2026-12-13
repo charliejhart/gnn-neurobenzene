@@ -15,7 +15,8 @@ python -m hexgnn.export runs/hexgrid/best.pt share/nn/model.pt
 
 `src/neuralnet/NeuroEvaluate.hpp` describes the network's inputs and output.
 They use the same board encoding as hex-gnn-networks: the board is seen from
-the player to move, and it is transposed when Black is to move.
+the player to move, and it is transposed when Black is to move. Each cell also says whether it is on
+the edges of the player to move or of the opponent.
 
 ### Changes in December 2026
 

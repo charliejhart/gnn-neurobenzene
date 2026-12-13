@@ -67,6 +67,11 @@ NNEvaluator::make_input_tensor(const benzene::bitset_t &black_stones,
                                int boardsize) const {
     Tensor board_state = torch::zeros({1, boardsize * boardsize, static_cast<long>(m_input_depth)});
     board_state.select(2, EmptyPoints).fill_(1.0);
+    for (int k = 0; k < boardsize * boardsize; k++) {
+        const int row = k / boardsize, col = k % boardsize;
+        if (col == 0 || col == boardsize - 1) board_state[0][k][ToPlayEdge] = 1.0;
+        if (row == 0 || row == boardsize - 1) board_state[0][k][OpponentEdge] = 1.0;
+    }
 
     auto place = [&](const benzene::bitset_t &stones, benzene::HexColor colour) {
         const int plane = (colour == toplay) ? ToPlayStones : OpponentStones;
