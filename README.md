@@ -40,6 +40,9 @@ sudo apt-get install libdb-dev
 ``` 
 
 On Mac, use `brew` instead.
+Boost 1.89 and later no longer ship the `system` library that the build asks for,
+so use Boost 1.88 or earlier. The build was last checked with Boost 1.83, GCC 14
+and LibTorch 2.11.
 We also need [LibTorch](https://pytorch.org/) to handle our GNN models.
 
 ### How to build? 
