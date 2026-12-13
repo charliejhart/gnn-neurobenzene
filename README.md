@@ -4,6 +4,29 @@ This repository is part of my Oxford master's project (2024). It is built upon
 TensorFlow C API in its network evaluator with LibTorch. MoHex can then use GNN models
 trained in [hex-gnn-networks](https://github.com/charliejhart/hex-gnn-networks).
 
+### Network
+
+MoHex loads `share/nn/model.pt` at start-up. Export one from a HexGridGNN
+trained in hex-gnn-networks:
+
+```sh
+python -m hexgnn.export runs/hexgrid/best.pt share/nn/model.pt
+```
+
+`src/neuralnet/NeuroEvaluate.hpp` describes the network's inputs and output.
+They use the same board encoding as hex-gnn-networks: the board is seen from
+the player to move, and it is transposed when Black is to move.
+
+### Changes in December 2026
+
+- The evaluator now reads the network's policy in the order the network
+  writes it. Before this change, MoHex received the policy transposed.
+- The evaluator now transposes the board when Black is to move, as
+  hex-gnn-networks does. Networks trained before this change do not match it.
+- The engine no longer prints debug text to stdout, where it was mixed into
+  GTP replies.
+- A mutex now guards the adjacency matrix, which search threads share.
+
 ### Prerequisites 
 
 Dependent libraries from vanilla benzene: 

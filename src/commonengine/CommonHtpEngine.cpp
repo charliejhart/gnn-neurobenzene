@@ -147,7 +147,6 @@ void CommonHtpEngine::CmdNeuralEvaluate(HtpCommand& cmd, bool asPspairs)
         cmd<<"boardsize:"<<boardsize<<", toplay:"<<HexColorUtil::toString(toplay)<<"\n";
     std::vector<float> prob_score(boardsize*boardsize);
     std::vector<float> qValues(boardsize*boardsize);
-    std::cout << "hi8" << '\n';
     float state_value=m_nn->evaluate(black_played, white_played, toplay, prob_score, qValues, static_cast<int>(boardsize));
     if (!asPspairs)
         cmd<<"state_value:"<<state_value<<"; p, q are (only moves p_i >=0.01): \n";

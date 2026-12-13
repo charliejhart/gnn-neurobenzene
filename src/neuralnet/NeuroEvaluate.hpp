@@ -1,7 +1,7 @@
 #ifndef _NEURAL_H_
 #define _NEURAL_H_
 #include "Hex.hpp"
-#include <torch/script.h> // One-stop header.
+#include <torch/script.h>
 #include "Bitset.hpp"
 #include "BitsetIterator.hpp"
 #include <vector>
@@ -11,15 +11,23 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <mutex>
 
 /*
- * Using a simple representation. 
- * Input to the neural net has 4 planes
- * 0: black stones
- * 1: white stones
- * 2: empty points
- * 3: toplay (all 0 for black, 1 for white)
+ * The network sees the board from the view of the player to move, in the
+ * format that hex-gnn-networks trains on (hexgnn/board.py):
+ *   - Cells are indexed row * boardsize + column.
+ *   - The player to move always connects the first and last columns.
+ *     White does already; for Black the board is transposed.
  *
+ * Inputs, for N = boardsize * boardsize cells:
+ *   x:         float [1, N, 3], one row per cell
+ *              plane 0: empty cell
+ *              plane 1: stone of the player to move
+ *              plane 2: stone of the opponent
+ *   adjacency: float [N, N], adjacency matrix of the hex grid
+ * Output: float [1, N + 1], N policy logits followed by the value in
+ * [-1, 1] for the player to move.
  */
 
 class NNEvaluator {
@@ -28,12 +36,12 @@ public:
     std::string m_neural_model_path;
     mutable torch::jit::Module m_module;
     const static size_t m_input_depth=3;
-    const static int ToPlayEmptyPoints=0;
-    const static int WhiteStones=1;
-    const static int BlackStones=2;
-    double m_min_q_combine_weight;
-    double m_q_weight_to_p;
-    double m_product_propagate_weight;
+    const static int EmptyPoints=0;
+    const static int ToPlayStones=1;
+    const static int OpponentStones=2;
+    double m_min_q_combine_weight=0.0;
+    double m_q_weight_to_p=0.0;
+    double m_product_propagate_weight=0.0;
 public:
     NNEvaluator(std::string nn_model_path);
     NNEvaluator();
@@ -44,10 +52,11 @@ public:
     std::vector<torch::jit::IValue> make_input_tensor(const benzene::bitset_t &black_stones, const benzene::bitset_t &white_stones,
                                                       benzene::HexColor toplay, int boardsize) const;
 private:
-    mutable torch::Tensor adj_matrix;
-    mutable int current_adj_matrix_size;
-private:
-    void generate_adj_matrix(int boardsize) const;
+    torch::Tensor adjacency_matrix(int boardsize) const;
+
+    mutable std::mutex m_adj_mutex;
+    mutable torch::Tensor m_adj_matrix;
+    mutable int m_adj_matrix_size=0;
 };
 
 #endif
