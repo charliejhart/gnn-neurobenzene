@@ -152,8 +152,12 @@ HexPoint SwapCheck::PlayFirstMove(const Game& gameState, HexColor toPlay){
         BenzeneAssert(0 == brd.NumStones());
         std::ostringstream os;
         os << brd.Width() << 'x' << brd.Height();
-        std::set<HexPoint>::const_iterator it(s_balancedMoves[os.str()].begin());
-        size_t k = rand()%s_balancedMoves[os.str()].size();
+        const std::set<HexPoint>& balanced = s_balancedMoves[os.str()];
+        // No balanced openings are listed for this size: search instead.
+        if (balanced.empty())
+            return INVALID_POINT;
+        std::set<HexPoint>::const_iterator it(balanced.begin());
+        size_t k = rand() % balanced.size();
         // 'advance' the iterator k times
         advance(it,k);
         opening = *it;
